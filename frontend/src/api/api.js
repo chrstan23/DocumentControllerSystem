@@ -1,3 +1,4 @@
+import { getToken } from "../auth/token";
 const API_URL = import.meta.env.VITE_API_URL;
 
 export async function getRequestors() {
@@ -116,4 +117,30 @@ export function deleteUser(employeeId){
     });
 }
 
+export async function login(username, password) {
+    const response = await fetch(`${API_URL}/api/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+    });
+
+    if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        throw new Error(readError(data));
+    }
+
+    return response.json();
+}
+
+export async function getMe(){
+    const response = await fetch(`${API_URL}/api/auth/me`, {
+        headers: { Authorization: `Brearer ${getToken()}`},
+    });
+
+    if (!response.ok){
+        throw new Error("Session expired.");
+    }
+
+    return response.json();
+}
 

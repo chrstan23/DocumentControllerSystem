@@ -33,3 +33,13 @@ C:\Users\IT\Documents\christian\Web\DocumentControllerSystem\backend\DocControl.
 C:\Users\IT\Documents\christian\Web\DocumentControllerSystem\backend\DocControl.Api\obj\Debug\net10.0\DocControl.Api.genruntimeconfig.cache
 C:\Users\IT\Documents\christian\Web\DocumentControllerSystem\backend\DocControl.Api\obj\Debug\net10.0\ref\DocControl.Api.dll
 C:\Users\IT\Documents\christian\Web\DocumentControllerSystem\backend\DocControl.Api\bin\Debug\net10.0\MySqlConnector.dll
+C:\Users\IT\Documents\christian\Web\DocumentControllerSystem\backend\DocControl.Api\bin\Debug\net10.0\BCrypt-Net-Next.dll
+C:\Users\IT\Documents\christian\Web\DocumentControllerSystem\backend\DocControl.Api\bin\Debug\net10.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
+C:\Users\IT\Documents\christian\Web\DocumentControllerSystem\backend\DocControl.Api\bin\Debug\net10.0\Microsoft.Bcl.Cryptography.dll
+C:\Users\IT\Documents\christian\Web\DocumentControllerSystem\backend\DocControl.Api\bin\Debug\net10.0\Microsoft.IdentityModel.Abstractions.dll
+C:\Users\IT\Documents\christian\Web\DocumentControllerSystem\backend\DocControl.Api\bin\Debug\net10.0\Microsoft.IdentityModel.JsonWebTokens.dll
+C:\Users\IT\Documents\christian\Web\DocumentControllerSystem\backend\DocControl.Api\bin\Debug\net10.0\Microsoft.IdentityModel.Logging.dll
+C:\Users\IT\Documents\christian\Web\DocumentControllerSystem\backend\DocControl.Api\bin\Debug\net10.0\Microsoft.IdentityModel.Protocols.dll
+C:\Users\IT\Documents\christian\Web\DocumentControllerSystem\backend\DocControl.Api\bin\Debug\net10.0\Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
+C:\Users\IT\Documents\christian\Web\DocumentControllerSystem\backend\DocControl.Api\bin\Debug\net10.0\Microsoft.IdentityModel.Tokens.dll
+C:\Users\IT\Documents\christian\Web\DocumentControllerSystem\backend\DocControl.Api\bin\Debug\net10.0\System.IdentityModel.Tokens.Jwt.dll

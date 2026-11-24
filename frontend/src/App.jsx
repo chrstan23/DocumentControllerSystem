@@ -5,12 +5,14 @@ import DashboardPage from './pages/DashboardPage';
 import MasterlistPage from './pages/MasterlistPage';
 import ComingSoonPage from './pages/ComingSoonPage';
 import ManageUsersPage from './pages/ManageUsersPage';
+import LoginPage from './pages/LoginPage';
 
 
 
 function App() {
   return (
     <Routes>
+      <Route path='login' element={<LoginPage />}/>
       <Route element={<Layout />}>
         <Route index element={<DashboardPage />}/>
         <Route path='masterlist' element={<MasterlistPage />}/>
