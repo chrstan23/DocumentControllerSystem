@@ -1,9 +1,12 @@
 using DocControl.Api.Models;
 using DocControl.Api.Services;
 using Microsoft.AspNetCore.Mvc;
+using DocControl.Api.Auth;
+using Microsoft.AspNetCore.Authorization;
 
 namespace DocControl.Api.Controllers;
 
+[Authorize(Policy = Policies.AdminOnly)]
 [ApiController]
 [Route("api/[controller]")]
 public class UsersController : ControllerBase

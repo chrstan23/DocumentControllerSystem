@@ -1,4 +1,4 @@
-import { Outlet, useNavigate } from 'react-router';
+import { Link, Outlet, useNavigate } from 'react-router';
 import { useAuth } from '../auth/authContext';
 import TabBar from './TabBar';
 

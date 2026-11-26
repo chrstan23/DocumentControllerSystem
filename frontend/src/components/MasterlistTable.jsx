@@ -1,6 +1,5 @@
-import { getFileUrl } from "../api/api";
 
-function MasterlistTable({ procedures }) {
+function MasterlistTable({ procedures, onView }) {
     if (procedures.length === 0 ){
         return <p>No documents yet.</p>;
     }
@@ -30,7 +29,9 @@ function MasterlistTable({ procedures }) {
                         <td>{p.effectivityDate}</td>
                         <td>{p.preparedBy}</td>
                         <td>
-                            <a href={getFileUrl(p.id)} target = "_blank" rel = "noreffer">View</a>
+                            <button type="button" onClick={() => onView(p.id)}>
+                                View
+                            </button>
                         </td>
                     </tr>
                 ))}

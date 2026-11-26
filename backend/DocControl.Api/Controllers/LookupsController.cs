@@ -1,9 +1,12 @@
 using DocControl.Api.Services;
 using DocControl.Api.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using DocControl.Api.Auth;
 
 namespace DocControl.Api.Controllers;
 
+[Authorize(Policy = Policies.AnyRole)]
 [ApiController]
 [Route("api/[controller]")]
 public class LookupsController : ControllerBase

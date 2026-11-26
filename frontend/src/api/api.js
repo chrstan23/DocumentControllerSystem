@@ -1,56 +1,117 @@
-import { getToken } from "../auth/token";
+import { clearToken, getToken } from "../auth/token";
 const API_URL = import.meta.env.VITE_API_URL;
-
-export async function getRequestors() {
-    const response = await fetch(`${API_URL}/api/requestors`);
-
-    if (!response.ok) {
-        throw new Error("Failed to load requestors.");
-    }
-
-    return response.json();
-}
-
-export async function getSections(docType = "") {
-    const query = docType ? `?docType=${encodeURIComponent(docType)}` : "";
-    const response = await fetch(`${API_URL}/api/lookups/sections${query}`);
-
-    if (!response.ok){
-        throw new Error("Failed to load sections.")
-    }
-
-    return response.json();
-}
-
-export async function getDocTypes() {
-    const response = await fetch(`${API_URL}/api/lookups/doctypes`);
-
-    if (!response.ok){
-        throw new Error("Failed to load document types.")
-    }
-
-    return response.json();
-}
-
-export async function getProcedures() {
-    const response = await fetch (`${API_URL}/api/procedures`);
-
-    if (!response.ok){
-        throw new Error("Failed to load procedures.");
-    }
-
-    return response.json();
-}
-
-export function getFileUrl(id){
-    return `${API_URL}/api/procedures/${id}/file`;
-}
 
 function readError(data) {
     if(!data) return "Something went wrong.";
     if (data.message) return data.message;
     if (data.errors) return Object.values(data.errors).flat().join(" ");
     return "Something went wrong.";
+}
+
+async function apiFetch(path, options = {}) {
+    const response = await fetch(`${API_URL}${path}`, {
+        ...options,
+        headers: {
+            ...options.headers,
+            Authorization: `Bearer ${getToken()}`,
+        },
+    });
+
+    if (response.status === 401){
+        clearToken();
+        window.location.assign("/login");
+        throw new Error("Please log in again.");
+    }
+
+    if (response.status === 403) {
+        throw new Error ("You do not have permission to do this.");
+    }
+
+    return response;
+}
+
+async function getJson(path, errorMessage) {
+    const response = await apiFetch(path);
+
+    if (!response.ok) {
+        throw new Error(errorMessage);
+    }
+
+    return response.json();
+}
+
+async function sendRequest(path, options){
+    const response = await apiFetch(path, options);
+
+    if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        throw new Error(readError(data));
+    }
+}
+
+//login api
+export async function login(username, password) {
+    const response = await fetch(`${API_URL}/api/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+    });
+
+    if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        throw new Error(readError(data));
+    }
+
+    return response.json();
+}
+
+export async function getMe(){
+    const response = await fetch(`${API_URL}/api/auth/me`, {
+        headers: { Authorization: `Bearer ${getToken()}`},
+    });
+
+    if (!response.ok){
+        throw new Error("Session expired.");
+    }
+
+    return response.json();
+}
+
+//lookups api
+export function getSections(docType = "") {
+    const query = docType ? `?docType=${encodeURIComponent(docType)}` : "";
+    return getJson(`/api/lookups/sections${query}`, "Failed to load sections");
+}
+
+export function getDocTypes() {
+    return getJson("/api/lookups/doctypes", "Failed to load sections");
+}
+
+//procedures api
+export function getProcedures() {
+    return getJson("/api/procedures", "Failed to load procedures");
+}
+
+export async function openFile(id){
+    const newTab = window.open("", "_blank");
+
+    if (!newTab) {
+        throw new Error("Please allow pop-ups for this site to view documents.");
+    }
+
+    try {
+        const response = await apiFetch(`api/procedures/${id}/file`);
+
+        if (!response.ok) {
+            throw new Error("Failed to open the file.");
+        }
+
+        const blob = await response.blob();
+        newTab.location.href = URL.createObjectURL(blob);
+    }catch (err){
+        newTab.close();
+        throw err;
+    }
 }
 
 export async function addExistingProcedure(formData) {
@@ -66,33 +127,24 @@ export async function addExistingProcedure(formData) {
     return response.json();
 }
 
+//dashboard api
 export async function getDashboard() {
-    const response = await fetch(`${API_URL}/api/dashboard`);
+    return getJson("/api/dashboard", "Failed to load dashboard.")
+}
 
-    if (!response.ok){
-        throw new Error("Failed to load dashboard.");
+export async function getRequestors() {
+    const response = await fetch(`${API_URL}/api/requestors`);
+
+    if (!response.ok) {
+        throw new Error("Failed to load requestors.");
     }
 
     return response.json();
 }
 
-async function sendRequest(path, options){
-    const response = await fetch(`${API_URL}${path}`, options);
-
-    if (!response.ok){
-        const data = await response.json().catch(() => null);
-        throw new Error(readError(data));
-    }
-}
-
+//users api
 export async function getUsers() {
-    const response = await fetch(`${API_URL}/api/users`);
-
-    if (!response.ok){
-        throw new Error("Failed to load users.");
-    }
-
-    return response.json();
+    return getJson("/api/users", "Failed to load users.")
 }
 
 export function updateUser(employeeId, user){
@@ -116,31 +168,3 @@ export function deleteUser(employeeId){
         method: "DELETE"
     });
 }
-
-export async function login(username, password) {
-    const response = await fetch(`${API_URL}/api/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
-    });
-
-    if (!response.ok) {
-        const data = await response.json().catch(() => null);
-        throw new Error(readError(data));
-    }
-
-    return response.json();
-}
-
-export async function getMe(){
-    const response = await fetch(`${API_URL}/api/auth/me`, {
-        headers: { Authorization: `Brearer ${getToken()}`},
-    });
-
-    if (!response.ok){
-        throw new Error("Session expired.");
-    }
-
-    return response.json();
-}
-

@@ -1,9 +1,12 @@
+using DocControl.Api.Auth;
 using DocControl.Api.Models;
 using DocControl.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DocControl.Api.Controllers;
 
+[Authorize(Policy =Policies.AnyRole)]
 [ApiController]
 [Route("api/[controller]")]
 public class ProceduresController : ControllerBase
@@ -16,6 +19,7 @@ public class ProceduresController : ControllerBase
     }
 
     //POST API for adding existing Procedure
+    [Authorize(Policy =Policies.DccOnly)]
     [HttpPost("existing")]
     [Consumes("multipart/form-data")]
     public IActionResult AddExisting([FromForm] ExistingProcedureForm form)

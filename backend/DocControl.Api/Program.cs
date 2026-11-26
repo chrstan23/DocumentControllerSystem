@@ -3,13 +3,15 @@ using Microsoft.AspNetCore.Http.Features;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
-using System.Threading.Tasks.Dataflow;
+using System.Security.Claims;
+using DocControl.Api.Auth;
+using Microsoft.AspNetCore.Authorization;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
 builder.Services.AddControllers();
-builder.Services.AddScoped<IRequestorService, RequestorService>();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 builder.Services.AddScoped<IProcedureService, ProcedureService>();
@@ -37,7 +39,47 @@ builder.Services
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
             ClockSkew = TimeSpan.Zero
         };
+
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = context =>
+            {
+                var employeeId = context.Principal?.FindFirst("sub")?.Value;
+                var authService = context.HttpContext.RequestServices.GetRequiredService<IAuthService>();
+                var profile = employeeId == null ? null : authService.GetProfile(employeeId);
+
+                if (profile == null)
+                {
+                    context.Fail("User no longer exists.");
+                    return Task.CompletedTask;
+                }
+
+                var identity = (ClaimsIdentity)context.Principal!.Identity!;
+                identity.AddClaim(new Claim("status", profile.AccountStatus));
+
+                if (profile.AccountStatus == "ACTIVE" && profile.Role != null)
+                    identity.AddClaim(new Claim(ClaimTypes.Role, profile.Role));
+
+                return Task.CompletedTask;
+            }
+        };
     });
+
+builder.Services.AddAuthorization(options =>
+{
+    options.FallbackPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build();
+
+    options.AddPolicy(Policies.AnyRole, p =>
+        p.RequireRole("ADMIN", "DCC", "ADMR", "AGMR", "EMPLOYEE"));
+    options.AddPolicy(Policies.CanCreate, p =>
+        p.RequireRole("ADMIN", "DCC", "EMPLOYEE"));
+    options.AddPolicy(Policies.DccOnly, p =>
+        p.RequireRole("DCC"));
+    options.AddPolicy(Policies.AdminOnly, p =>
+        p.RequireRole("ADMIN"));
+});
 
 
 const long maxRequestBytes = 210L * 1024 *1024; //max MB for files
@@ -51,9 +93,6 @@ builder.Services.AddCors(options =>
                 .AllowAnyMethod());
 }); //Connection for frontend address and port
 
-
-
-
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -63,11 +102,11 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCors("Frontend");
 
-app.UseAuthorization();
 app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapControllers();
-app.UseCors("Frontend");
 
 app.Run();

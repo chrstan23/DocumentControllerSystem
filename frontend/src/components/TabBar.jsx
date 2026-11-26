@@ -1,4 +1,6 @@
 import { NavLink } from "react-router";
+import { useAuth } from "../auth/authContext";
+import { PAGES, canAccess } from "../auth/permissions";
 
 const TABS = [
     { to: "/", label: "Dashboard", end: true },
@@ -11,20 +13,22 @@ const TABS = [
 ];
 
 function TabBar() {
+    const {user} = useAuth();
+    const visiblePages = PAGES.filter((page) => canAccess(user, page.roles));
+
     return (
         <nav>
-            {TABS.map((tab) => (
+            {visiblePages.map((page) => (
                 <NavLink
-                    key={tab.to}
-                    to={tab.to}
-                    end={tab.end}
+                    key={page.to}
+                    to={page.to}
+                    end={page.end}
                     style={({ isActive }) => ({
                         fontWeight: isActive ? "bold" : "normal",
                         marginRight: "16px",
                     })}
                 >
-                    {tab.label}
-                    
+                    {page.label}                    
                 </NavLink>
             ))}
         </nav>
