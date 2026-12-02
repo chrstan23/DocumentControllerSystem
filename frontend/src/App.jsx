@@ -5,7 +5,7 @@ import DashboardPage from './pages/DashboardPage';
 import MasterlistPage from './pages/MasterlistPage';
 import ComingSoonPage from './pages/ComingSoonPage';
 import ManageUsersPage from './pages/ManageUsersPage';
-import LoginPage from './pages/LoginPage';
+import AuthPage from './pages/AuthPage';
 import RequireRole from './components/RequireRole';
 import { ACCESS } from './auth/permissions';
 
@@ -14,7 +14,7 @@ import { ACCESS } from './auth/permissions';
 function App() {
   return (
     <Routes>
-      <Route path='login' element={<LoginPage />}/>
+      <Route path='login' element={<AuthPage />}/>
 
       <Route element={<Layout />}>
         <Route index element={<RequireRole roles={ACCESS.dashboard}><DashboardPage /></RequireRole>}/>

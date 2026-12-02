@@ -7,6 +7,7 @@ function UserTable({ users, onToggle, onEdit, onDelete }){
         <table>
             <thead>
                 <tr>
+                    <th>Employee Id</th>
                     <th>Username</th>
                     <th>Fullname</th>
                     <th>Section</th>
@@ -19,10 +20,11 @@ function UserTable({ users, onToggle, onEdit, onDelete }){
             <tbody>
                 {users.map((u) => (
                     <tr key={u.employeeId}>
+                        <td>{u.employeeId}</td>
                         <td>{u.username}</td>
                         <td>{u.fullName}</td>
                         <td>{u.section}</td>
-                        <td>{u.role}</td>
+                        <td>{u.role ?? "No Role Assigned"}</td>
                         <td>
                             <label>
                                 <input type="checkbox" checked={u.accountStatus === "ACTIVE"} onChange={() => onToggle(u)}/>{" "}

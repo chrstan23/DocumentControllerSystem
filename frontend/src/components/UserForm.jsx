@@ -8,7 +8,7 @@ function UserForm({ user, onSave, onCancel }) {
         username: user.username,
         fullName: user.fullName,
         section: user.section, 
-        role: user.role,
+        role: user.role ?? "",
     });
 
     const [error, setError] = useState("");

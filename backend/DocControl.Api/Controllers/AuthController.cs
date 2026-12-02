@@ -2,7 +2,6 @@ using DocControl.Api.Models;
 using DocControl.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using DocControl.Api.Auth;
 
 namespace DocControl.Api.Controllers;
 
@@ -24,10 +23,28 @@ public class AuthController : ControllerBase
     {
         var result = _authService.Login(request);
 
-        if (result == null)
-            return Unauthorized(new { message = "Invalid username or password." });
+        return result.Outcome switch
+        {
+            LoginOutcome.Success => Ok(result.Response),
+            LoginOutcome.NotActive => StatusCode(StatusCodes.Status403Forbidden,
+                new{ message = "Your account is not active yet. Please ask the admin to activate your account."}),
+                _=>Unauthorized(new { messaga = "Invalid username or password."})
+        };
+    }
 
-        return Ok(result);
+    [AllowAnonymous]
+    [HttpPost("register")]
+    public IActionResult Register([FromBody] RegisterRequest request)
+    {
+        var result = _authService.Register(request);
+
+        return result.Status switch
+        {
+            UserOpStatus.Ok => StatusCode(StatusCodes.Status201Created, 
+                new { message = "Registration submitted. You can log in after the admin activated the account."}),
+            UserOpStatus.Conflict => Conflict(new { message = result.Message }),
+                _=> BadRequest(new {message = result.Message })
+        };
     }
 
     [Authorize]

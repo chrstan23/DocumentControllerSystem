@@ -1,6 +1,5 @@
-using System.Data.SqlTypes;
+using System.Reflection.Metadata.Ecma335;
 using DocControl.Api.Models;
-using Microsoft.AspNetCore.StaticAssets;
 using MySqlConnector;
 
 namespace DocControl.Api.Services;
@@ -16,29 +15,76 @@ public class AuthService : IAuthService
         _tokenService = tokenService;
     }
 
-    public LoginResponse? Login(LoginRequest request)
+    public LoginResult Login(LoginRequest request)
     {
         using var conn = new MySqlConnection(_connectionString);
         conn.Open();
-        
-        var sql = @"SELECT employee_Id, username, password, fullname, role, account_status FROM tbl_user WHERE username = @username";
+
+        var sql = @"SELECT employee_id, username, password, fullname, role, account_status FROM tbl_user WHERE username = @username";
+
         using var cmd = new MySqlCommand(sql, conn);
         cmd.Parameters.AddWithValue("@username", request.Username.Trim());
         using var reader = cmd.ExecuteReader();
 
-        if(!reader.Read())
-            return null;
-        
-        if (!VerifyPassword(request.Password, reader.GetString("password")))
-            return null;
+        if (!reader.Read())
+            return new LoginResult { Outcome = LoginOutcome.NotActive };
 
+        if (!VerifyPassword(request.Password, reader.GetString("password")))
+            return new LoginResult { Outcome = LoginOutcome.InvalidCredentials };
+        
         var profile = ReadProfile(reader);
 
-        return new LoginResponse
+        if (profile.AccountStatus != "ACTIVE")
+            return new LoginResult { Outcome = LoginOutcome.NotActive };
+
+        return new LoginResult
         {
-            Token = _tokenService.CreateToken(profile.EmployeeId),
-            User = profile
+            Outcome = LoginOutcome.Success,
+            Response = new LoginResponse
+            {
+                Token = _tokenService.CreateToken(profile.EmployeeId),
+                User = profile
+            }
         };
+    }
+
+    public UserResult Register(RegisterRequest request)
+    {
+        var section = request.Section.Trim();
+
+        if (!UserOptions.Sections.Contains(section))
+            return UserResult.Fail(UserOpStatus.Invalid,"Section is not valid.");
+        
+        using var conn = new MySqlConnection(_connectionString);
+        conn.Open();
+
+        var username = request.Username.Trim();
+
+        if (Exists(conn, "employee_id", request.EmployeeId))
+            return UserResult.Fail(UserOpStatus.Conflict, "Employee Id has already been registered.");
+
+        if (Exists(conn, "username", username))
+            return UserResult.Fail(UserOpStatus.Conflict, "Username has already been taken.");
+
+            var sql = @"INSERT INTO tbl_user (employee_id, username, password, fullname, section, role, account_status)
+                        VALUES(@id, @username, @password, @fullname, @section, NULL, 'PENDING')";
+
+        using var cmd = new MySqlCommand(sql, conn);
+        cmd.Parameters.AddWithValue("@id", request.EmployeeId);
+        cmd.Parameters.AddWithValue("@username", username);
+        cmd.Parameters.AddWithValue("@password", BCrypt.Net.BCrypt.HashPassword(request.Password));
+        cmd.Parameters.AddWithValue("@fullname", request.FullName);
+        cmd.Parameters.AddWithValue("@section", section);
+
+        try
+        {
+            cmd.ExecuteNonQuery();
+        }catch (MySqlException ex) when (ex.ErrorCode == MySqlErrorCode.DuplicateKeyEntry)
+        {
+            return UserResult.Fail(UserOpStatus.Conflict, "Employee Id and username has already been registered.");
+        }
+
+        return UserResult.Ok();        
     }
 
     public UserProfile? GetProfile(string employeeId)
@@ -79,4 +125,15 @@ public class AuthService : IAuthService
             return false;
         }
     }
+
+    public bool Exists(MySqlConnection conn, string column, string value)
+    {
+        var sql = $"SELECT COUNT(*) FROM tbl_user WHERE {column} = @value";
+
+        using var cmd = new MySqlCommand(sql, conn);
+        cmd.Parameters.AddWithValue("@value", value);
+
+        return Convert.ToInt32(cmd.ExecuteScalar()) > 0;
+    }
+
 }

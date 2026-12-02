@@ -7,7 +7,7 @@ public class UserService : IUserService
 {
     private readonly string _connectionString;
 
-    private record UserState(string Role, string Status);
+    private record UserState(string? Role, string Status);
 
     public UserService(IConfiguration config)
     {
@@ -25,6 +25,7 @@ public class UserService : IUserService
 
         using var cmd = new MySqlCommand(sql, conn);
         using var reader = cmd.ExecuteReader();
+        var roleOrdinal = reader.GetOrdinal("role");
 
         while (reader.Read())
         {
@@ -34,7 +35,7 @@ public class UserService : IUserService
                 Username = reader.GetString("username"),
                 FullName = reader.GetString("fullname"),
                 Section = reader.GetString("section"),
-                Role = reader.GetString("role"),
+                Role = reader.IsDBNull(roleOrdinal) ? null : reader.GetString(roleOrdinal),
                 AccountStatus = reader.GetString("account_status")
             });
         }
@@ -49,10 +50,6 @@ public class UserService : IUserService
         var state = GetState(conn, employeeId);
         if (state == null)
             return UserResult.Fail(UserOpStatus.NotFound, "User not found.");
-
-        // var section = request.Section.Trim();
-        // if(!SectionExists(conn, section))
-        //     return UserResult.Fail(UserOpStatus.Invalid, "Section not found.");
 
         if (request.Role != "ADMIN" && IsOnlyActiveAdmin(conn, employeeId, state))
             return UserResult.Fail(UserOpStatus.Conflict, "You cannot change the role of the only active administrator.");
@@ -78,6 +75,24 @@ public class UserService : IUserService
         return UserResult.Ok();
     }
 
+    private static UserState? GetState(MySqlConnection conn, string employeeId)
+    {
+        var sql = "SELECT role, account_status FROM tbl_user WHERE employee_id = @id";
+
+        using var cmd = new MySqlCommand(sql, conn);
+        cmd.Parameters.AddWithValue("@id", employeeId);
+        using var reader = cmd.ExecuteReader();
+
+        if(!reader.Read())
+            return null;
+
+        var roleOrdinal = reader.GetOrdinal("role");
+
+        return new UserState(
+            reader.IsDBNull(roleOrdinal) ? null : reader.GetString(roleOrdinal),
+            reader.GetString("account_status"));
+    }
+
     public UserResult SetStatus(string employeeId, bool active)
     {
         using var conn = new MySqlConnection(_connectionString);
@@ -86,6 +101,9 @@ public class UserService : IUserService
         var state = GetState(conn, employeeId);
         if (state == null)
             return UserResult.Fail(UserOpStatus.NotFound, "User not found.");
+        
+        if (active && state.Role == null)
+            return UserResult.Fail(UserOpStatus.Invalid, "Assign a role before activating the account.");
 
         if (!active && IsOnlyActiveAdmin(conn, employeeId, state))
             return UserResult.Fail(UserOpStatus.Conflict, "You cannot deactivate the only active administrator.");
@@ -120,30 +138,6 @@ public class UserService : IUserService
 
         return UserResult.Ok();
     }
-
-    private static UserState? GetState(MySqlConnection conn, string employeeId)
-    {
-        var sql = "SELECT role, account_status FROM tbl_user WHERE employee_id = @id";
-
-        using var cmd = new MySqlCommand(sql, conn);
-        cmd.Parameters.AddWithValue("@id", employeeId);
-        using var reader = cmd.ExecuteReader();
-
-        if(!reader.Read())
-            return null;
-        
-        return new UserState(reader.GetString("role"), reader.GetString("account_status"));
-    }
-
-    // private static bool SectionExists(MySqlConnection conn, string name)
-    // {
-    //     var sql = "SELECT COUNT(*) FROM tbl_section WHERE name = @name";
-
-    //     using var cmd = new MySqlCommand(sql, conn);
-    //     cmd.Parameters.AddWithValue("name", name);
-
-    //     return Convert.ToInt32(cmd.ExecuteScalar()) > 0;
-    // }
 
     private static bool IsOnlyActiveAdmin(MySqlConnection conn, string employeeId, UserState state)
     {

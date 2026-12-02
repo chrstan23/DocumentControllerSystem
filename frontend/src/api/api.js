@@ -65,6 +65,21 @@ export async function login(username, password) {
     return response.json();
 }
 
+//register api
+export async function register(user) {
+    const response = await fetch(`${API_URL}/api/auth/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(user),
+    });
+
+    if (!response.ok){
+        const data = await response.json().catch(() => null);
+        throw new Error(readError(data));
+    }
+    return response.json();
+}
+
 export async function getMe(){
     const response = await fetch(`${API_URL}/api/auth/me`, {
         headers: { Authorization: `Bearer ${getToken()}`},

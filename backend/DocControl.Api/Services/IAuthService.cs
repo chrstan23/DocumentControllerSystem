@@ -4,6 +4,8 @@ namespace DocControl.Api.Services;
 
 public interface IAuthService
 {
-    LoginResponse? Login(LoginRequest request);
+    LoginResult Login(LoginRequest request);
+    UserResult Register(RegisterRequest request);
     UserProfile? GetProfile(string employeeId);
+
 }

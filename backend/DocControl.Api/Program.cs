@@ -48,18 +48,17 @@ builder.Services
                 var authService = context.HttpContext.RequestServices.GetRequiredService<IAuthService>();
                 var profile = employeeId == null ? null : authService.GetProfile(employeeId);
 
-                if (profile == null)
+                if (profile == null || profile.AccountStatus !="ACTIVE")
                 {
-                    context.Fail("User no longer exists.");
+                    context.Fail("User no longer exists or aactive.");
                     return Task.CompletedTask;
                 }
 
-                var identity = (ClaimsIdentity)context.Principal!.Identity!;
-                identity.AddClaim(new Claim("status", profile.AccountStatus));
-
-                if (profile.AccountStatus == "ACTIVE" && profile.Role != null)
+                if (profile.Role != null)
+                {
+                    var identity = (ClaimsIdentity)context.Principal!.Identity!;
                     identity.AddClaim(new Claim(ClaimTypes.Role, profile.Role));
-
+                }
                 return Task.CompletedTask;
             }
         };
