@@ -1,21 +1,24 @@
 import { useEffect, useState } from "react";
 import { getDashboard } from "../api/api";
 import DashboardCard from "../components/DashboardCard";
+import { usePrompt } from "../prompts/promptContext";
 
 function DashboardPage(){
     const [ summary, setSummary ] = useState(null);
-    const [ error, setError ] = useState("");
+    const [ loading, setLoading ] = useState(true);
+    const { notify } = usePrompt();
 
     useEffect(() => {
-        getDashboard().then(setSummary).catch((err) => setError(err.message));
-    }, []);
+        getDashboard().then(setSummary).catch((err) => notify.error(err.message))
+        .finally(() => setLoading(false));
+    }, [notify]);
 
-    if (error){
-        return <p>{error}</p>;
+    if (loading) {
+        return <p>Loading...</p>
     }
 
     if (!summary) {
-        return <p>Loading...</p>
+        return null;
     }
 
     return (

@@ -1,13 +1,14 @@
 import { useAuth } from "../auth/authContext";
 import { useNavigate } from "react-router";
 import { useState } from "react";
+import { usePrompt } from "../prompts/promptContext";
 
 function LoginForm({ notice, onSwitch}) {
     const { login } = useAuth();
     const navigate = useNavigate();
+    const { notify } = usePrompt();
 
     const [form, setForm] = useState({ username: "", password: "" });
-    const [error, setError] = useState("");
     const [submitting, setSubmitting] = useState(false);
 
     function handleChange(e) {
@@ -17,14 +18,17 @@ function LoginForm({ notice, onSwitch}) {
 
     async function handleSubmit(e){
         e.preventDefault();
-        setError("");
         setSubmitting(false);
 
         try {
             await login(form.username, form.password);
             navigate("/");
         }catch(err){
-            setError(err.message);
+            if (err.status === 403) {
+                notify.warning(err.message);
+            }else{
+                notify.error(err.message);
+            }
         }finally{
             setSubmitting(false);
         }
@@ -33,8 +37,6 @@ function LoginForm({ notice, onSwitch}) {
     return (
         <form onSubmit = {handleSubmit}>
             <h2>Login</h2>
-
-            {notice && <p>{notice}</p>}
 
             <div>
                 <label>Username</label>
@@ -47,6 +49,7 @@ function LoginForm({ notice, onSwitch}) {
                     required
                 />
             </div>
+
             <div>
                 <label>Password</label>
                 <input 
@@ -60,18 +63,17 @@ function LoginForm({ notice, onSwitch}) {
                 />
             </div>
 
-                {error && <p>{error}</p>}
 
-                <button type="submit" disabled={submitting}>
-                    {submitting ? "Logging in..." : "Login"}
+            <button type="submit" disabled={submitting}>
+                {submitting ? "Logging in..." : "Login"}
+            </button>
+
+            <p>
+                No account yet?{" "}
+                <button type="button" onClick={onSwitch}>
+                    Register
                 </button>
-
-                <p>
-                    No account yet?{" "}
-                    <button type="button" onClick={onSwitch}>
-                        Register
-                    </button>
-                </p>
+            </p>
         </form>
     );
 }

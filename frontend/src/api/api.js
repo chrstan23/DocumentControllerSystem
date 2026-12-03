@@ -19,6 +19,7 @@ async function apiFetch(path, options = {}) {
 
     if (response.status === 401){
         clearToken();
+        sessionStorage.setItem("sessionEnded", "1");
         window.location.assign("/login");
         throw new Error("Please log in again.");
     }
@@ -59,7 +60,9 @@ export async function login(username, password) {
 
     if (!response.ok) {
         const data = await response.json().catch(() => null);
-        throw new Error(readError(data));
+        const error = new Error(readError(data));
+        error.status = response.status;
+        throw error;
     }
 
     return response.json();

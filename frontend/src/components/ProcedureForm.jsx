@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { addExistingProcedure, getDocTypes, getSections } from "../api/api";
 import LookupSelect from "./LookupSelect";
+import { usePrompt } from "../prompts/promptContext";
 
 const emptyForm = {
     docNo: "",
@@ -17,12 +18,11 @@ function ProcedureForm({ onAdded}){
     const [file, setFile] = useState(null);
     const [docTypes, setDocTypes] = useState([]);
     const [sections, setSections] = useState([]);
-    const [error, setError] = useState("");
-    const [success, setSuccess] = useState("");
+    const { notify } = usePrompt();
     const [submitting, setSubmitting] = useState(false);
 
     useEffect(() => {
-        getDocTypes().then(setDocTypes).catch((err) => setError(err.message));
+        getDocTypes().then(setDocTypes).catch((err) => notify.error(err.message));
     }, []);
 
     useEffect(() => {
@@ -33,7 +33,7 @@ function ProcedureForm({ onAdded}){
 
         getSections(form.docType)
         .then(setSections)
-        .catch((err) => setError(err.message));
+        .catch((err) => notify.error(err.message));
     }, [form.docType]);
 
     function handleChange(e){
@@ -54,11 +54,8 @@ function ProcedureForm({ onAdded}){
         e.preventDefault();
         const formElement = e.currentTarget;
         
-        setError("");
-        setSuccess("");
-
         if(!file) {
-            setError("Please choose a PDF file");
+            notify.warning("Please choose a PDF file");
             return;
         }
 
@@ -69,13 +66,13 @@ function ProcedureForm({ onAdded}){
         setSubmitting(true);
         try {
             await addExistingProcedure(formData);
-            setSuccess("Document added.");
+            notify.success("Document added.");
             setForm(emptyForm);
             setFile(null);
             formElement.reset();
             onAdded?.();
         } catch (err) {
-            setError (err.message);
+            notify.error(err.message);
         } finally {
             setSubmitting(false);
         }
@@ -117,9 +114,6 @@ function ProcedureForm({ onAdded}){
                 <label>PDF File</label>
                 <input type="file" accept="application/pdf" onChange={handleFileChange} required/>
             </div>
-
-            {error && <p>{error}</p>}
-            {success && <p>{success}</p>}
 
             <button type="submit" disabled={submitting}>{submitting ? "Uploading..." : "Upload"}</button>            
         </form>

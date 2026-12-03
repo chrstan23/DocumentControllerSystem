@@ -4,13 +4,16 @@ import { BrowserRouter } from 'react-router'
 import './index.css'
 import App from './App.jsx'
 import AuthProvider from './auth/AuthProvider.jsx'
+import PromptsProvider from './prompts/PromptsProvider.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
-      <AuthProvider>
-        <App />
-      </AuthProvider>
+      <PromptsProvider>
+        <AuthProvider>
+          <App />
+        </AuthProvider>
+      </PromptsProvider>
     </BrowserRouter>
-  </StrictMode>,
+  </StrictMode>
 );

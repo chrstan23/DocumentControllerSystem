@@ -2,6 +2,7 @@ import { useState } from "react";
 import LookupSelect from "./LookupSelect";
 import { USER_SECTION_ITEMS } from "../UserSection";
 import { register } from "../api/api";
+import { usePrompt } from "../prompts/promptContext";
 
 const emptyForm = {
     employeeId: "",
@@ -14,7 +15,7 @@ const emptyForm = {
 
 function RegistrationForm ({ onRegistered, onSwitch }){
     const [form, setForm] = useState(emptyForm);
-    const [error, setError] = useState("")
+    const { notify } = usePrompt();
     const [submitting, setSubmitting] = useState(false);
 
     function handleChange(e) {
@@ -24,10 +25,9 @@ function RegistrationForm ({ onRegistered, onSwitch }){
 
     async function handleSubmit(e){
         e.preventDefault();
-        setError("");
 
         if (form.password !== form.confirmPassword) {
-            setError("Passwords do not match");
+            notify.warning("Passwords do not match");
             return;
         }
 
@@ -43,7 +43,7 @@ function RegistrationForm ({ onRegistered, onSwitch }){
             setForm(emptyForm);
             onRegistered();
         }catch (err){
-            setError(err.message);
+            notify.error(err.message);
         }finally {
             setSubmitting(false);
         }
@@ -134,8 +134,6 @@ function RegistrationForm ({ onRegistered, onSwitch }){
                     placeholder="-- Select section --"
                 />
             </div>
-
-            {error && <p>{error}</p>}
 
             <button type="submit" disabled={submitting}>
                 {submitting ? "Submitting..." : "Register"}
