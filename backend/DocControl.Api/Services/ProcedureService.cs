@@ -47,10 +47,10 @@ public class ProcedureService : IProcedureService
         var docType = form.DocType.Trim();
         var section = form.Section.Trim();
 
-        if(!LookupExists(conn, "tbl_doctype", form.DocType.Trim()))
+        if(!LookupRules.DocTypeExists(conn, docType))
             return Fail(AddProcedureStatus.InvalidLookup, "Document type not found.");
 
-        if(!SectionAllowedForDocType(conn, docType, section))
+        if(!LookupRules.SectionAllowedForDocType(conn, docType, section))
             return Fail(AddProcedureStatus.InvalidLookup, "Section type not found.");
 
         //saving the document to the database
@@ -95,26 +95,6 @@ public class ProcedureService : IProcedureService
         return new AddProcedureResult { Status = status, Message = message};
     }
 
-    private static bool LookupExists(MySqlConnection conn, string table, string name)
-    {
-        var sql = $"SELECT COUNT(*) from {table} WHERE name = @name";
-
-        using var cmd = new MySqlCommand(sql, conn);
-        cmd.Parameters.AddWithValue("@name", name);
-
-        return Convert.ToInt32(cmd.ExecuteScalar()) > 0;
-    }
-
-    public static bool SectionAllowedForDocType(MySqlConnection conn, string docType, string section)
-    {
-        var sql = @"SELECT COUNT(*) FROM tbl_section s JOIN tbl_doctype t ON FIND_IN_SET(t.id, s.doctype_ids) > 0 WHERE t.name = @docType AND s.name = @section";
-
-        using var cmd = new MySqlCommand(sql, conn);
-        cmd.Parameters.AddWithValue("@docType", docType);
-        cmd.Parameters.AddWithValue("@section", section);
-
-        return Convert.ToInt32(cmd.ExecuteScalar()) > 0;
-    }
 
     public List<ProcedureListItem> GetMasterlist()
     {

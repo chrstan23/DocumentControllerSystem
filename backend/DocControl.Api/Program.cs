@@ -20,8 +20,9 @@ builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IRequestService, RequestService>();
 
-var jwtKey = builder.Configuration["Jwt:Key"] ?? throw new InvalidOperationException("Missing Jwt:Key. Set it with fornet user-secrets.");
+var jwtKey = builder.Configuration["Jwt:Key"] ?? throw new InvalidOperationException("Missing Jwt:Key. Set it with dotnet user-secrets.");
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -50,7 +51,7 @@ builder.Services
 
                 if (profile == null || profile.AccountStatus !="ACTIVE")
                 {
-                    context.Fail("User no longer exists or aactive.");
+                    context.Fail("User no longer exists or is not active.");
                     return Task.CompletedTask;
                 }
 

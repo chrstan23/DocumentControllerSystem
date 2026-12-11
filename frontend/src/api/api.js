@@ -1,12 +1,17 @@
 import { clearToken, getToken } from "../auth/token";
 const API_URL = import.meta.env.VITE_API_URL;
 
-function readError(data) {
-    if(!data) return "Something went wrong.";
-    if (data.message) return data.message;
-    if (data.errors) return Object.values(data.errors).flat().join(" ");
-    return "Something went wrong.";
+function readError(data, status) {
+    // if(!data) return "Something went wrong.";
+    // if (data.message) return data.message;
+    // if (data.errors) return Object.values(data.errors).flat().join(" ");
+    // return "Something went wrong.";
+
+    if (data?.message) return data.message;
+    if (data?.errors) return Object.values(data.errors).flat().join(" ");
+    return status ? `Something went wrong (error ${status}).` : "Something went wrong." ;
 }
+
 
 async function apiFetch(path, options = {}) {
     const response = await fetch(`${API_URL}${path}`, {
@@ -46,7 +51,7 @@ async function sendRequest(path, options){
 
     if (!response.ok) {
         const data = await response.json().catch(() => null);
-        throw new Error(readError(data));
+        throw new Error(readError(data, response.status));
     }
 }
 
@@ -60,7 +65,7 @@ export async function login(username, password) {
 
     if (!response.ok) {
         const data = await response.json().catch(() => null);
-        const error = new Error(readError(data));
+        const error = new Error(readError(data, status));
         error.status = response.status;
         throw error;
     }
@@ -78,7 +83,7 @@ export async function register(user) {
 
     if (!response.ok){
         const data = await response.json().catch(() => null);
-        throw new Error(readError(data));
+        throw new Error(readError(data, status));
     }
     return response.json();
 }
@@ -118,7 +123,7 @@ export async function openFile(id){
     }
 
     try {
-        const response = await apiFetch(`api/procedures/${id}/file`);
+        const response = await apiFetch(`/api/procedures/${id}/file`);
 
         if (!response.ok) {
             throw new Error("Failed to open the file.");
@@ -133,14 +138,14 @@ export async function openFile(id){
 }
 
 export async function addExistingProcedure(formData) {
-    const response = await fetch(`${API_URL}/api/procedures/existing`, {
+    const response = await apiFetch(`/api/procedures/existing`, {
         method: "POST",
         body: formData,
     });
 
     if (!response.ok){
         const data = await response.json().catch(() => null);
-        throw new Error(readError(data));        
+        throw new Error(readError(data, status));        
     }
     return response.json();
 }
@@ -148,16 +153,6 @@ export async function addExistingProcedure(formData) {
 //dashboard api
 export async function getDashboard() {
     return getJson("/api/dashboard", "Failed to load dashboard.")
-}
-
-export async function getRequestors() {
-    const response = await fetch(`${API_URL}/api/requestors`);
-
-    if (!response.ok) {
-        throw new Error("Failed to load requestors.");
-    }
-
-    return response.json();
 }
 
 //users api
@@ -184,5 +179,19 @@ export function setUserStatus(employeeId, active){
 export function deleteUser(employeeId){
     return sendRequest(`/api/users/${employeeId}`, {
         method: "DELETE"
+    });
+
+}
+
+//requests api
+export function getRequests() {
+    return getJson("/api/requests", "Failed to load requests.");
+}
+
+export function createRequest(request) {
+    return sendRequest("/api/requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request),
     });
 }

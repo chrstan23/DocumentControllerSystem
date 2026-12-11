@@ -4,7 +4,7 @@ function AddExistingPage(){
     return (
         <div>
             <h2>Add Existing Document</h2>
-            <ProcedureForm />;
+            <ProcedureForm />
         </div>
     )
 }

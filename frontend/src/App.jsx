@@ -6,6 +6,8 @@ import MasterlistPage from './pages/MasterlistPage';
 import ComingSoonPage from './pages/ComingSoonPage';
 import ManageUsersPage from './pages/ManageUsersPage';
 import AuthPage from './pages/AuthPage';
+import CreateDocumentPage from './pages/CreateDocumentPage';
+import RevisionPage from './pages/RevisionPage';
 import RequireRole from './components/RequireRole';
 import { ACCESS } from './auth/permissions';
 
@@ -19,8 +21,8 @@ function App() {
       <Route element={<Layout />}>
         <Route index element={<RequireRole roles={ACCESS.dashboard}><DashboardPage /></RequireRole>}/>
         <Route path='masterlist' element={<RequireRole roles={ACCESS.masterlist}><MasterlistPage /></RequireRole>}/>
-        <Route path='create-document' element={<RequireRole roles={ACCESS.createDocument}><ComingSoonPage title="Create Document" /></RequireRole>}/>
-        <Route path='revision' element={<RequireRole roles={ACCESS.revision}><ComingSoonPage title="Revision" /></RequireRole>}/>        
+        <Route path='create-document' element={<RequireRole roles={ACCESS.createDocument}><CreateDocumentPage /></RequireRole>}/>
+        <Route path='revision' element={<RequireRole roles={ACCESS.revision}><RevisionPage /></RequireRole>}/>        
         <Route path='add-existing' element={<RequireRole roles={ACCESS.addExisting}><AddExistingPage /></RequireRole>}/>
         <Route path='manage-users' element={<RequireRole roles={ACCESS.manageUsers}><ManageUsersPage /></RequireRole>}/>
         {/* <Route path="*" element={<NotFoundPage />}/> */}
