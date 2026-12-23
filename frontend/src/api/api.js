@@ -2,11 +2,6 @@ import { clearToken, getToken } from "../auth/token";
 const API_URL = import.meta.env.VITE_API_URL;
 
 function readError(data, status) {
-    // if(!data) return "Something went wrong.";
-    // if (data.message) return data.message;
-    // if (data.errors) return Object.values(data.errors).flat().join(" ");
-    // return "Something went wrong.";
-
     if (data?.message) return data.message;
     if (data?.errors) return Object.values(data.errors).flat().join(" ");
     return status ? `Something went wrong (error ${status}).` : "Something went wrong." ;
@@ -14,6 +9,8 @@ function readError(data, status) {
 
 
 async function apiFetch(path, options = {}) {
+    console.log(options.method ?? "GET", `${API_URL}${path}`);
+    
     const response = await fetch(`${API_URL}${path}`, {
         ...options,
         headers: {
@@ -115,27 +112,67 @@ export function getProcedures() {
     return getJson("/api/procedures", "Failed to load procedures");
 }
 
-export async function openFile(id){
+async function openPdf(path){
     const newTab = window.open("", "_blank");
 
-    if (!newTab) {
+    if(!newTab){
         throw new Error("Please allow pop-ups for this site to view documents.");
     }
 
     try {
-        const response = await apiFetch(`/api/procedures/${id}/file`);
+        const response = await apiFetch(path);
 
-        if (!response.ok) {
+        if (!response.ok){
             throw new Error("Failed to open the file.");
         }
 
         const blob = await response.blob();
         newTab.location.href = URL.createObjectURL(blob);
-    }catch (err){
+    }catch (err) {
         newTab.close();
         throw err;
     }
 }
+
+export function openFile(id){
+    return openPdf(`/api/procedures/${id}/file`);
+}
+
+export function openRequestPdf(id){
+    return openPdf(`/api/requests/${id}/pdf`);
+}
+
+export function uploadRequestPdf(id, file){
+    const formData = new FormData();
+    formData.append("file", file);
+
+    return sendRequest(`/api/requests/${id}/pdf`, {
+        method: "POST",
+        body: formData,
+    });
+}
+
+// export async function openFile(id){
+//     const newTab = window.open("", "_blank");
+
+//     if (!newTab) {
+//         throw new Error("Please allow pop-ups for this site to view documents.");
+//     }
+
+//     try {
+//         const response = await apiFetch(`/api/procedures/${id}/file`);
+
+//         if (!response.ok) {
+//             throw new Error("Failed to open the file.");
+//         }
+
+//         const blob = await response.blob();
+//         newTab.location.href = URL.createObjectURL(blob);
+//     }catch (err){
+//         newTab.close();
+//         throw err;
+//     }
+// }
 
 export async function addExistingProcedure(formData) {
     const response = await apiFetch(`/api/procedures/existing`, {
@@ -193,5 +230,70 @@ export function createRequest(request) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(request),
+    });
+}
+
+export function approveRequest(id, docNo){
+    return sendRequest(`/api/requests/${id}/approve`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ docNo }),
+    });
+}
+
+export function rejectRequest(id, reason) {
+    return sendRequest(`/api/requests/${id}/reject`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reason }),
+    });
+}
+
+export function resubmitRequest(id, request) {
+    return sendRequest(`/api/requests/${id}`, {
+        method: "PUT", 
+        headers: { "Content-Type": "application/json"},
+        body: JSON.stringify(request),
+
+    });
+}
+
+export function admrApproveRequest(id, file, comment){
+    const formData = new FormData();
+    formData.append("file", file);
+
+    if (comment) {
+        formData.append("comment", comment);
+    }
+    
+    return sendRequest(`/api/requests/${id}/admr/approve`, {
+        method: "POST",
+        body: formData,
+    });
+}
+
+export function admrRejectRequest(id, reason) {
+    return sendRequest(`/api/requests/${id}/admr/reject`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reason }),
+    });
+}
+
+export function agmrApproveRequest(id, file) {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    return sendRequest(`/api/requests/${id}/agmr/approve`, { 
+        method: "POST",
+        body: formData, 
+    });
+}
+
+export function agmrRejectRequest(id, reason) {
+    return sendRequest(`/api/requests/${id}/agmr/reject`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reason }),
     });
 }

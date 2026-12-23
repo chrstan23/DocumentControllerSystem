@@ -1,0 +1,2 @@
+-Make all caps to docno
+-separate approve(button) and upload file(pop up) for the admr and agmr

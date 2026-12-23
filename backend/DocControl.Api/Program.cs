@@ -13,7 +13,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
 builder.Services.AddScoped<IProcedureService, ProcedureService>();
 builder.Services.AddScoped<ILookupService, LookupService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
@@ -21,6 +20,7 @@ builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IRequestService, RequestService>();
+builder.Services.AddSingleton<RequestFileStore>();
 
 var jwtKey = builder.Configuration["Jwt:Key"] ?? throw new InvalidOperationException("Missing Jwt:Key. Set it with dotnet user-secrets.");
 
@@ -79,6 +79,10 @@ builder.Services.AddAuthorization(options =>
         p.RequireRole("DCC"));
     options.AddPolicy(Policies.AdminOnly, p =>
         p.RequireRole("ADMIN"));
+    options.AddPolicy(Policies.AdmrOnly, p =>
+        p.RequireRole("ADMR"));
+    options.AddPolicy(Policies.AgmrOnly, p =>
+        p.RequireRole("AGMR"));
 });
 
 
@@ -95,11 +99,6 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-}
 
 app.UseHttpsRedirection();
 app.UseCors("Frontend");

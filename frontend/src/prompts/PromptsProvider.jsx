@@ -33,6 +33,7 @@ let nextToastId = 1;
 function PromptsProvider ({ children }) {
     const [toasts, setToasts] = useState([]);
     const [dialog, setDialog] = useState(null);
+    const [inputValue, setInputValue] = useState("");
 
     const removeToast = useCallback((id) => {
         setToasts((current) => current.filter((toast) => toast.id !== id))
@@ -57,8 +58,19 @@ function PromptsProvider ({ children }) {
         });
     }, []);
 
-    function closeDialog(answer) {
-        dialog.resolve(answer);
+    const ask = useCallback((options) => {
+        return new Promise((resolve) => {
+            setInputValue("");
+            setDialog({ ...options, resolve, isAsk: true });
+        });
+    }, []);
+
+    function finish(confirmed) {
+        if (dialog.isAsk) {
+            dialog.resolve(confirmed ? inputValue.trim() : null);
+        }else {
+            dialog.resolve(confirmed);
+        }
         setDialog(null);
     }
 
@@ -69,7 +81,7 @@ function PromptsProvider ({ children }) {
 
         function handleKeyDown(e){
             if (e.key === "Escape") {
-                dialog.resolve(false);
+                dialog.resolve(dialog.isAsk ? null: false);
                 setDialog(null);
             }
         }
@@ -78,7 +90,9 @@ function PromptsProvider ({ children }) {
         return () => window.removeEventListener("keydown", handleKeyDown);
     }, [dialog]);
 
-    const value = useMemo(() => ({ notify, confirm }), [notify, confirm]);
+    const value = useMemo(() => ({ notify, confirm, ask }), [notify, confirm, ask]);
+
+    const canConfirm = !dialog?.isAsk || dialog.optional || inputValue.trim() !== "";
 
     return ( 
         <PromptContext.Provider value={value}>
@@ -120,22 +134,52 @@ function PromptsProvider ({ children }) {
 
             {dialog && (
                 <div style = {overlayStyle}>
-                    <div role="dialog" aria-modal="true" aria-labelledby="prompt-title" style={dialogStyle}>
+                    <form role="dialog" aria-modal="true" aria-labelledby="prompt-title" style={dialogStyle}
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            if (canConfirm){
+                                finish(true);
+                            }
+                        }}
+                    >
                         <h3 id="prompt-title" style={{ marginTop: 0}}>
                             {dialog.title ?? "Please confirm"}
                         </h3>
-                        <div style={{marginBottom: 16}}>{dialog.message}</div>
+                        <div style={{marginBottom: 12}}>{dialog.message}</div>
+
+                        {dialog.isAsk && (
+                            <div style={{ marginBottom: 16}}>
+                                {dialog.multiline ? (
+                                    <textarea 
+                                        value={inputValue}
+                                        onChange={(e) => setInputValue(e.target.value)}
+                                        maxLength={dialog.maxLength}
+                                        rows={4}
+                                        style={{ width: "100%", boxSizing: "border-box" }}
+                                        autoFocus
+                                    />
+                                ) : (
+                                    <input 
+                                        value={inputValue}
+                                        onChange={(e) => setInputValue(e.target.value)}
+                                        maxLength={dialog.maxLength}
+                                        style={{ width: "100%", boxSizing: "border-box" }}
+                                        autoFocus
+                                    />
+                                )}
+                            </div>
+                        )}
                         
                         <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
-                            <button type="button" autoFocus onClick={() => closeDialog(false)}>
+                            <button type="button" autoFocus={!dialog.isAsk} onClick={() => finish(false)}>
                                 {dialog.cancelText ?? "Cancel"}
                             </button>
 
-                            <button type="button" onClick={() => closeDialog(true)} style={dialog.danger ? {background: COLORS.error, color: "#fff" } : undefined}>
+                            <button type="submit" disabled={!canConfirm} style={dialog.danger ? {background: COLORS.error } : undefined}>
                                 {dialog.confirmText ?? "OK"}
                             </button>
                         </div>
-                    </div>
+                    </form>
                 </div>
             )}
         </PromptContext.Provider>

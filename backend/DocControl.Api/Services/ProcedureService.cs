@@ -1,5 +1,3 @@
-using System.Runtime.CompilerServices;
-using System.Text;
 using DocControl.Api.Models;
 using MySqlConnector;
 
@@ -7,7 +5,6 @@ namespace DocControl.Api.Services;
 
 public class ProcedureService : IProcedureService
 {
-    private const long MaxFileBytes = 200L * 1024 *1024; // 200 MB
     private readonly string _connectionString;
 
     public ProcedureService(IConfiguration config)
@@ -20,26 +17,10 @@ public class ProcedureService : IProcedureService
         //validates the uploaded file 
         var file = form.File!;
 
-        if (file.Length == 0)   //if there is no file uploaded, return an error
-            return Fail(AddProcedureStatus.InvalidFile, "The File is Empty.");
-
-        if (file.Length > MaxFileBytes) //if the file is larger than 200MB, return an error
-            return Fail(AddProcedureStatus.InvalidFile, "The File is too large. Maximum allowed size is 200MB.");
-
-        if (!Path.GetExtension(file.FileName).Equals(".pdf", StringComparison.OrdinalIgnoreCase)) //if the file is not a PDF, return an error
-            return Fail(AddProcedureStatus.InvalidFile, "Only PDF files are allowed.");
-
-        byte[] bytes; 
-        using (var ms = new MemoryStream())
-        {
-            file.CopyTo(ms);
-            bytes = ms.ToArray();
-
-        }
-
-        if (bytes.Length < 5 || Encoding.ASCII.GetString(bytes, 0, 5) != "%PDF-")   
-            return Fail(AddProcedureStatus.InvalidFile, "The file is not a valid PDF.");
-
+        var fileError = PdfRules.Check(file, out var bytes);
+        if (fileError != null)
+            return Fail(AddProcedureStatus.InvalidFile, fileError);
+    
         using var conn = new MySqlConnection(_connectionString);
         conn.Open();
 

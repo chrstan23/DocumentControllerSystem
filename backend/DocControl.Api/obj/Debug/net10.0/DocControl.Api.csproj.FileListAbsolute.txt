@@ -6,15 +6,12 @@ C:\Users\IT\Documents\christian\Web\DocumentControllerSystem\backend\DocControl.
 C:\Users\IT\Documents\christian\Web\DocumentControllerSystem\backend\DocControl.Api\bin\Debug\net10.0\DocControl.Api.runtimeconfig.json
 C:\Users\IT\Documents\christian\Web\DocumentControllerSystem\backend\DocControl.Api\bin\Debug\net10.0\DocControl.Api.dll
 C:\Users\IT\Documents\christian\Web\DocumentControllerSystem\backend\DocControl.Api\bin\Debug\net10.0\DocControl.Api.pdb
-C:\Users\IT\Documents\christian\Web\DocumentControllerSystem\backend\DocControl.Api\bin\Debug\net10.0\Microsoft.AspNetCore.OpenApi.dll
-C:\Users\IT\Documents\christian\Web\DocumentControllerSystem\backend\DocControl.Api\bin\Debug\net10.0\Microsoft.OpenApi.dll
 C:\Users\IT\Documents\christian\Web\DocumentControllerSystem\backend\DocControl.Api\obj\Debug\net10.0\DocControl.Api.csproj.AssemblyReference.cache
 C:\Users\IT\Documents\christian\Web\DocumentControllerSystem\backend\DocControl.Api\obj\Debug\net10.0\rpswa.dswa.cache.json
 C:\Users\IT\Documents\christian\Web\DocumentControllerSystem\backend\DocControl.Api\obj\Debug\net10.0\DocControl.Api.GeneratedMSBuildEditorConfig.editorconfig
 C:\Users\IT\Documents\christian\Web\DocumentControllerSystem\backend\DocControl.Api\obj\Debug\net10.0\DocControl.Api.AssemblyInfoInputs.cache
 C:\Users\IT\Documents\christian\Web\DocumentControllerSystem\backend\DocControl.Api\obj\Debug\net10.0\DocControl.Api.AssemblyInfo.cs
 C:\Users\IT\Documents\christian\Web\DocumentControllerSystem\backend\DocControl.Api\obj\Debug\net10.0\DocControl.Api.csproj.CoreCompileInputs.cache
-C:\Users\IT\Documents\christian\Web\DocumentControllerSystem\backend\DocControl.Api\obj\Debug\net10.0\DocControl.Api.MvcApplicationPartsAssemblyInfo.cs
 C:\Users\IT\Documents\christian\Web\DocumentControllerSystem\backend\DocControl.Api\obj\Debug\net10.0\DocControl.Api.MvcApplicationPartsAssemblyInfo.cache
 C:\Users\IT\Documents\christian\Web\DocumentControllerSystem\backend\DocControl.Api\obj\Debug\net10.0\DocControl.Api.sourcelink.json
 C:\Users\IT\Documents\christian\Web\DocumentControllerSystem\backend\DocControl.Api\obj\Debug\net10.0\rjimswa.dswa.cache.json
